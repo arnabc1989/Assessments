@@ -1,0 +1,26 @@
+﻿namespace UrlShortener.Api.Agent
+{
+    /// <summary>Captures the outcome of a single <see cref="IAgentTask"/> execution.</summary>
+    public class TaskResult
+    {
+        /// <summary>Whether the task completed successfully.</summary>
+        public bool Success { get; set; }
+
+        /// <summary>Agent confidence score in the range [0, 1].</summary>
+        public double Confidence { get; set; }
+
+        /// <summary>Human-readable summary of what the task did or why it failed.</summary>
+        public string Message { get; set; } = string.Empty;
+
+        /// <summary>Paths to files produced by this task (relative to the run directory).</summary>
+        public List<string> Artifacts { get; set; } = new();
+
+        /// <summary>Creates a successful result with optional artifact paths.</summary>
+        public static TaskResult Ok(string message, double confidence = 1.0, params string[] artifacts) =>
+            new TaskResult { Success = true, Confidence = confidence, Message = message, Artifacts = artifacts.ToList() };
+
+        /// <summary>Creates a failed result.</summary>
+        public static TaskResult Fail(string message, double confidence = 0.0) =>
+            new TaskResult { Success = false, Confidence = confidence, Message = message };
+    }
+}

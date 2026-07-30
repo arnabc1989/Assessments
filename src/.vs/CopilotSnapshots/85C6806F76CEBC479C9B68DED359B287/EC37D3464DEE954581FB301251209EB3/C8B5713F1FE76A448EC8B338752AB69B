@@ -1,0 +1,73 @@
+﻿using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.VisualStudio.TestPlatform.TestHost;
+using System;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Threading.Tasks;
+using Xunit;
+using UrlShortener.Api.DTOs;
+
+namespace UrlShortener.Tests
+{
+    public class CustomWebApplicationFactory : WebApplicationFactory<Program>
+    {
+        protected override void ConfigureClient(HttpClient client)
+        {
+            base.ConfigureClient(client);
+            client.BaseAddress = new Uri("https://localhost");
+        }
+    }
+
+    public class ControllerE2ETests : IClassFixture<CustomWebApplicationFactory>
+    {
+        private readonly CustomWebApplicationFactory _factory;
+        public ControllerE2ETests(CustomWebApplicationFactory factory) => _factory = factory;
+
+        [Fact]
+        public async Task ShortenResolveStats_E2E()
+        {
+            var client = _factory.CreateClient();
+            var req = new ShortenRequest { Url = "https://example.com/e2e" };
+            var resp = await client.PostAsJsonAsync("/api/shorten", req);
+            resp.EnsureSuccessStatusCode();
+            var body = await resp.Content.ReadFromJsonAsync<JsonElement>();
+            var alias = body.GetProperty("alias").GetString();
+            Assert.False(string.IsNullOrEmpty(alias));
+
+            var redirect = await client.GetAsync($"/{alias}");
+            Assert.Equal(HttpStatusCode.Redirect, redirect.StatusCode);
+
+            var stats = await client.GetAsync($"/api/stats/{alias}");
+            stats.EnsureSuccessStatusCode();
+            var statsBody = await stats.Content.ReadFromJsonAsync<JsonElement>();
+        }
+
+        [Fact]
+        public async Task Analytics_ReturnsAggregatedClickData_AfterRedirect()
+        {
+            var client = _factory.CreateClient();
+            var req = new ShortenRequest { Url = "https://example.com/analytics-e2e" };
+            var resp = await client.PostAsJsonAsync("/api/shorten", req);
+            resp.EnsureSuccessStatusCode();
+            var body = await resp.Content.ReadFromJsonAsync<JsonElement>();
+            var alias = body.GetProperty("alias").GetString();
+
+            await client.GetAsync($"/{alias}");
+
+            var analytics = await client.GetAsync($"/api/analytics/{alias}");
+            analytics.EnsureSuccessStatusCode();
+            var analyticsBody = await analytics.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Equal(1, analyticsBody.GetProperty("totalClicks").GetInt32());
+        }
+
+        [Fact]
+        public async Task HealthCheck_ReturnsHealthy()
+        {
+            var client = _factory.CreateClient();
+            var resp = await client.GetAsync("/healthz");
+            resp.EnsureSuccessStatusCode();
+        }
+    }
+}

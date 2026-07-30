@@ -1,0 +1,12 @@
+﻿namespace UrlShortener.Api.Agent
+{
+    public class RunManifest
+    {
+        public string RunId { get; set; } = null!;
+        public string Requirement { get; set; } = null!;
+        public DateTime StartedAt { get; set; }
+        public DateTime? CompletedAt { get; set; }
+        public List<TaskResult> TaskResults { get; set; } = new();
+        public double OverallConfidence => TaskResults.Any() ? TaskResults.Average(t => t.Confidence) : 0.0;
+    }
+}

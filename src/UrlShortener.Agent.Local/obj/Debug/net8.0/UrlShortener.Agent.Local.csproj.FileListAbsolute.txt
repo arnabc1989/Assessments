@@ -1,0 +1,15 @@
+C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Agent.Local\obj\Debug\net8.0\UrlShortener.Agent.Local.GeneratedMSBuildEditorConfig.editorconfig
+C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Agent.Local\obj\Debug\net8.0\UrlShortener.Agent.Local.AssemblyInfoInputs.cache
+C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Agent.Local\obj\Debug\net8.0\UrlShortener.Agent.Local.AssemblyInfo.cs
+C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Agent.Local\obj\Debug\net8.0\UrlShortener.Agent.Local.csproj.CoreCompileInputs.cache
+C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Agent.Local\bin\Debug\net8.0\appsettings.json
+C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Agent.Local\bin\Debug\net8.0\UrlShortener.Agent.Local.exe
+C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Agent.Local\bin\Debug\net8.0\UrlShortener.Agent.Local.deps.json
+C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Agent.Local\bin\Debug\net8.0\UrlShortener.Agent.Local.runtimeconfig.json
+C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Agent.Local\bin\Debug\net8.0\UrlShortener.Agent.Local.dll
+C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Agent.Local\bin\Debug\net8.0\UrlShortener.Agent.Local.pdb
+C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Agent.Local\obj\Debug\net8.0\UrlShortener.Agent.Local.dll
+C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Agent.Local\obj\Debug\net8.0\refint\UrlShortener.Agent.Local.dll
+C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Agent.Local\obj\Debug\net8.0\UrlShortener.Agent.Local.pdb
+C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Agent.Local\obj\Debug\net8.0\UrlShortener.Agent.Local.genruntimeconfig.cache
+C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Agent.Local\obj\Debug\net8.0\ref\UrlShortener.Agent.Local.dll

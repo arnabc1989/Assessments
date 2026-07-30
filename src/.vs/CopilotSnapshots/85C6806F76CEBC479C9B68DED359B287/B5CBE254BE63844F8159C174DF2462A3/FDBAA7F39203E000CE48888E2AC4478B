@@ -1,0 +1,31 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <DocumentationFile>bin\$(Configuration)\$(TargetFramework)\UrlShortener.Api.xml</DocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.0" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include=".github\copilot-instructions.md" />
+    <None Include=".github\instructions\agentic-ai-urlshortner.md" />
+    <None Include=".github\instructions\Assignment Agentic-Proficient Software Engineer.pdf" />
+    <None Include=".github\instructions\plan-agentic-url-shortener-revised-full-sdlc-plan.md" />
+    <None Include=".github\instructions\agentic-sdlc-agent.instructions.md" />
+    <None Include=".github\agents\utilities\agentic-sdlc-orchestrator.md" />
+    <None Include=".github\prompts\implement-requirements.prompt.md" />
+    <None Include=".github\instructions\assignment-interpreter-agent.instructions.md" />
+    <None Include=".github\agents\utilities\assignment-interpreter-agent.md" />
+    <None Include=".github\prompts\interpret-assignment.prompt.md" />
+    <Content Include="Scripts\extract-pdf-text.ps1" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

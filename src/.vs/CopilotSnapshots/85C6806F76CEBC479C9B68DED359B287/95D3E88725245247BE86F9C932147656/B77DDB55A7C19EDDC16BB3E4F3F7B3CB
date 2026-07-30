@@ -1,0 +1,61 @@
+﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+
+namespace UrlShortener.Api.Agent
+{
+    public class AgentOrchestrator
+    {
+        private readonly ILogger<AgentOrchestrator> _log;
+        private readonly IConfiguration _cfg;
+        public AgentOrchestrator(ILogger<AgentOrchestrator> log, IConfiguration cfg)
+        {
+            _log = log;
+            _cfg = cfg;
+        }
+
+        public async Task<RunManifest> RunAsync(string requirement, CancellationToken ct = default)
+        {
+            var runId = Guid.NewGuid().ToString("N");
+            var manifest = new RunManifest
+            {
+                RunId = runId,
+                Requirement = requirement,
+                StartedAt = DateTime.UtcNow
+            };
+
+            var tasks = Decompose(requirement);
+
+            foreach (var t in tasks)
+            {
+                _log.LogInformation("Executing task {Task} for run {RunId}", t.Name, runId);
+                var res = await t.ExecuteAsync(runId, ct);
+                manifest.TaskResults.Add(res);
+                // persist artifact manifest to disk
+                var runDir = Path.Combine("agent_runs", runId);
+                Directory.CreateDirectory(runDir);
+                var manifestPath = Path.Combine(runDir, "manifest.json");
+                await File.WriteAllTextAsync(manifestPath, System.Text.Json.JsonSerializer.Serialize(manifest, new System.Text.Json.JsonSerializerOptions { WriteIndented = true }), ct);
+
+                var threshold = _cfg.GetValue<double>("Agent:AutoProceedConfidence", 0.95);
+                if (!res.Success && res.Confidence < threshold)
+                {
+                    _log.LogWarning("Task {Task} failed with low confidence {Confidence}. Pausing run {RunId}", t.Name, res.Confidence, runId);
+                    manifest.CompletedAt = DateTime.UtcNow;
+                    return manifest;
+                }
+            }
+
+            manifest.CompletedAt = DateTime.UtcNow;
+            return manifest;
+        }
+
+        private IEnumerable<IAgentTask> Decompose(string requirement)
+        {
+            // For prototype return simple sequence
+            yield return new Tasks.ScaffoldTask();
+            yield return new Tasks.ImplementTask();
+            yield return new Tasks.TestTask();
+            yield return new Tasks.ValidateTask();
+        }
+    }
+}

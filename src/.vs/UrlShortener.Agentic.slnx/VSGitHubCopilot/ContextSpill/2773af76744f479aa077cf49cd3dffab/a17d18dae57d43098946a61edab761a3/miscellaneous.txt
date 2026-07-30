@@ -1,0 +1,113 @@
+﻿Test run completed. Ran 30 test(s). 26 Passed, 4 Failed 
+UrlShortener.Tests.PolicyGuardrailTests.CheckUrlSafety_BlocksPrivateOrReservedIpRanges(url: "http://172.16.0.1/service") Passed
+UrlShortener.Tests.PolicyGuardrailTests.CheckUrlSafety_AllowsPublicUrl Passed
+UrlShortener.Tests.PolicyGuardrailTests.CheckUrlSafety_BlocksPrivateOrReservedIpRanges(url: "http://192.168.1.1/router") Passed
+UrlShortener.Tests.AgentOrchestratorTests.RunAsync_GreenfieldRequirement_PausesForHumanApprovalBeforeRelease Passed
+UrlShortener.Tests.UrlServiceTests.GetAnalyticsAsync_ReturnsNull_ForUnknownAlias Passed
+UrlShortener.Tests.PolicyGuardrailTests.CheckChangeControl_AllowsGreenfieldWithoutApproval Passed
+UrlShortener.Tests.PolicyGuardrailTests.CheckUrlSafety_BlocksLocalhost Passed
+UrlShortener.Tests.UrlServiceTests.DuplicateAlias_Throws Passed
+UrlShortener.Tests.PolicyGuardrailTests.ScanForPii_BlocksTextContainingPii(text: "His SSN is 123-45-6789.") Passed
+UrlShortener.Tests.PolicyGuardrailTests.CheckChangeControl_BlocksBrownfieldProductionChangeWithoutApproval Passed
+UrlShortener.Tests.PolicyGuardrailTests.CheckUrlSafety_BlocksMalformedUrl Passed
+UrlShortener.Tests.ControllerE2ETests.Analytics_ReturnsAggregatedClickData_AfterRedirect Failed | Error: System.InvalidOperationException : Can't find 'C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Tests\bin\Debug\net8.0\testhost.deps.json'. This file is required for functional tests to run properly. There should be a copy of the file on your source project bin folder. If that is not the case, make sure that the property PreserveCompilationContext is set to true on your project file. E.g '<PreserveCompilationContext>true</PreserveCompilationContext>'. For functional tests to work they need to either run from the build output folder or the testhost.deps.json file from your application's output directory must be copied to the folder where the tests are running on. A common cause for this error is having shadow copying enabled when the tests run. | StackTrace:    at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.EnsureDepsFile()
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.EnsureServer()
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()
+   at UrlShortener.Tests.ControllerE2ETests.Analytics_ReturnsAggregatedClickData_AfterRedirect() in C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Tests\ControllerE2ETests.cs:line 50
+--- End of stack trace from previous location ---
+UrlShortener.Tests.DependencyGraphTests.GetExecutionLevels_GroupsParallelStagesIntoSameLevel Passed
+UrlShortener.Tests.PolicyGuardrailTests.CheckUrlSafety_BlocksPrivateOrReservedIpRanges(url: "http://127.0.0.1/loopback") Passed
+UrlShortener.Tests.PolicyGuardrailTests.ScanForPii_BlocksTextContainingPii(text: "Contact John at john.doe@example.com for details.") Passed
+UrlShortener.Tests.AgentOrchestratorTests.RunAsync_AmbiguousRequirement_PausesForHumanChoiceBeforeArchitecture Passed
+UrlShortener.Tests.PolicyGuardrailTests.ScanForPii_AllowsCleanText Passed
+UrlShortener.Tests.UrlServiceTests.CreateAndResolve_IncrementsClicks Passed
+UrlShortener.Tests.PolicyGuardrailTests.ScanForPii_BlocksTextContainingPii(text: "Call me at 555-123-4567.") Passed
+UrlShortener.Tests.PolicyGuardrailTests.CheckChangeControl_AllowsBrownfieldProductionChangeWithApproval Passed
+UrlShortener.Tests.DependencyGraphTests.Validate_ThrowsOnUnknownDependency Passed
+UrlShortener.Tests.PolicyGuardrailTests.CheckUrlSafety_BlocksPrivateOrReservedIpRanges(url: "http://10.0.0.5/internal") Passed
+UrlShortener.Tests.AgentOrchestratorTests.RunAsync_RequirementContainingPii_IsBlockedByGuardrail Passed
+UrlShortener.Tests.DependencyGraphTests.Validate_ThrowsOnCycle Passed
+UrlShortener.Tests.ControllerE2ETests.ShortenResolveStats_E2E Failed | Error: System.InvalidOperationException : Can't find 'C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Tests\bin\Debug\net8.0\testhost.deps.json'. This file is required for functional tests to run properly. There should be a copy of the file on your source project bin folder. If that is not the case, make sure that the property PreserveCompilationContext is set to true on your project file. E.g '<PreserveCompilationContext>true</PreserveCompilationContext>'. For functional tests to work they need to either run from the build output folder or the testhost.deps.json file from your application's output directory must be copied to the folder where the tests are running on. A common cause for this error is having shadow copying enabled when the tests run. | StackTrace:    at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.EnsureDepsFile()
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.EnsureServer()
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()
+   at UrlShortener.Tests.ControllerE2ETests.ShortenResolveStats_E2E() in C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Tests\ControllerE2ETests.cs:line 31
+--- End of stack trace from previous location ---
+UrlShortener.Tests.ControllerE2ETests.HealthCheck_ReturnsHealthy Failed | Error: System.InvalidOperationException : Can't find 'C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Tests\bin\Debug\net8.0\testhost.deps.json'. This file is required for functional tests to run properly. There should be a copy of the file on your source project bin folder. If that is not the case, make sure that the property PreserveCompilationContext is set to true on your project file. E.g '<PreserveCompilationContext>true</PreserveCompilationContext>'. For functional tests to work they need to either run from the build output folder or the testhost.deps.json file from your application's output directory must be copied to the folder where the tests are running on. A common cause for this error is having shadow copying enabled when the tests run. | StackTrace:    at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.EnsureDepsFile()
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.EnsureServer()
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()
+   at UrlShortener.Tests.ControllerE2ETests.HealthCheck_ReturnsHealthy() in C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Tests\ControllerE2ETests.cs:line 68
+--- End of stack trace from previous location ---
+UrlShortener.Tests.UrlServiceTests.GetAnalyticsAsync_ReturnsAggregatedClickData Passed
+UrlShortener.Tests.AgentOrchestratorTests.RunAsync_BrownfieldRequirement_IncludesImpactAnalysisStage Failed | Error: Assert.Equal() Failure
+          ↓ (pos 0)
+Expected: Brownfield
+Actual:   Ambiguous
+          ↑ (pos 0) | StackTrace:    at UrlShortener.Tests.AgentOrchestratorTests.RunAsync_BrownfieldRequirement_IncludesImpactAnalysisStage() in C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Tests\AgentOrchestratorTests.cs:line 61
+--- End of stack trace from previous location ---
+UrlShortener.Tests.DependencyGraphTests.GetExecutionLevels_OrdersSequentialStagesCorrectly Passed
+UrlShortener.Tests.AgentOrchestratorTests.RunAsync_AfterHumanApproval_ProceedsThroughReleaseReadinessAndValidate Passed
+
+Test Output:
+[Informational] Building Test Projects
+[Informational] Starting test discovery for requested test run
+[Informational] ========== Starting test discovery ==========
+[Informational] [xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.4.5+1caef2f33e (64-bit .NET 8.0.29)
+[Informational] [xUnit.net 00:00:00.90]   Discovering: UrlShortener.Tests
+[Informational] [xUnit.net 00:00:00.93]   Discovered:  UrlShortener.Tests
+[Informational] ========== Test discovery finished: 30 Tests found in 1.4 sec ==========
+[Informational] ========== Starting test run ==========
+[Informational] [xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.4.5+1caef2f33e (64-bit .NET 8.0.29)
+[Informational] [xUnit.net 00:00:00.88]   Starting:    UrlShortener.Tests
+[Error] [xUnit.net 00:00:00.96]     UrlShortener.Tests.ControllerE2ETests.HealthCheck_ReturnsHealthy [FAIL]
+[Informational] [xUnit.net 00:00:00.96]       System.InvalidOperationException : Can't find 'C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Tests\bin\Debug\net8.0\testhost.deps.json'. This file is required for functional tests to run properly. There should be a copy of the file on your source project bin folder. If that is not the case, make sure that the property PreserveCompilationContext is set to true on your project file. E.g '<PreserveCompilationContext>true</PreserveCompilationContext>'. For functional tests to work they need to either run from the build output folder or the testhost.deps.json file from your application's output directory must be copied to the folder where the tests are running on. A common cause for this error is having shadow copying enabled when the tests run.
+[Informational] [xUnit.net 00:00:00.96]       Stack Trace:
+[Informational] [xUnit.net 00:00:00.96]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.EnsureDepsFile()
+[Informational] [xUnit.net 00:00:00.96]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.EnsureServer()
+[Informational] [xUnit.net 00:00:00.96]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)
+[Informational] [xUnit.net 00:00:00.96]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)
+[Informational] [xUnit.net 00:00:00.96]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)
+[Informational] [xUnit.net 00:00:00.96]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()
+[Informational] [xUnit.net 00:00:00.96]         C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Tests\ControllerE2ETests.cs(68,0): at UrlShortener.Tests.ControllerE2ETests.HealthCheck_ReturnsHealthy()
+[Informational] [xUnit.net 00:00:00.96]         --- End of stack trace from previous location ---
+[Error] [xUnit.net 00:00:00.96]     UrlShortener.Tests.ControllerE2ETests.Analytics_ReturnsAggregatedClickData_AfterRedirect [FAIL]
+[Informational] [xUnit.net 00:00:00.96]       System.InvalidOperationException : Can't find 'C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Tests\bin\Debug\net8.0\testhost.deps.json'. This file is required for functional tests to run properly. There should be a copy of the file on your source project bin folder. If that is not the case, make sure that the property PreserveCompilationContext is set to true on your project file. E.g '<PreserveCompilationContext>true</PreserveCompilationContext>'. For functional tests to work they need to either run from the build output folder or the testhost.deps.json file from your application's output directory must be copied to the folder where the tests are running on. A common cause for this error is having shadow copying enabled when the tests run.
+[Informational] [xUnit.net 00:00:00.96]       Stack Trace:
+[Informational] [xUnit.net 00:00:00.96]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.EnsureDepsFile()
+[Informational] [xUnit.net 00:00:00.96]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.EnsureServer()
+[Informational] [xUnit.net 00:00:00.96]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)
+[Informational] [xUnit.net 00:00:00.96]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)
+[Informational] [xUnit.net 00:00:00.96]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)
+[Informational] [xUnit.net 00:00:00.97]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()
+[Informational] [xUnit.net 00:00:00.97]         C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Tests\ControllerE2ETests.cs(50,0): at UrlShortener.Tests.ControllerE2ETests.Analytics_ReturnsAggregatedClickData_AfterRedirect()
+[Informational] [xUnit.net 00:00:00.97]         --- End of stack trace from previous location ---
+[Error] [xUnit.net 00:00:00.97]     UrlShortener.Tests.ControllerE2ETests.ShortenResolveStats_E2E [FAIL]
+[Informational] [xUnit.net 00:00:00.97]       System.InvalidOperationException : Can't find 'C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Tests\bin\Debug\net8.0\testhost.deps.json'. This file is required for functional tests to run properly. There should be a copy of the file on your source project bin folder. If that is not the case, make sure that the property PreserveCompilationContext is set to true on your project file. E.g '<PreserveCompilationContext>true</PreserveCompilationContext>'. For functional tests to work they need to either run from the build output folder or the testhost.deps.json file from your application's output directory must be copied to the folder where the tests are running on. A common cause for this error is having shadow copying enabled when the tests run.
+[Informational] [xUnit.net 00:00:00.97]       Stack Trace:
+[Informational] [xUnit.net 00:00:00.97]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.EnsureDepsFile()
+[Informational] [xUnit.net 00:00:00.97]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.EnsureServer()
+[Informational] [xUnit.net 00:00:00.97]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)
+[Informational] [xUnit.net 00:00:00.97]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)
+[Informational] [xUnit.net 00:00:00.97]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)
+[Informational] [xUnit.net 00:00:00.97]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()
+[Informational] [xUnit.net 00:00:00.97]         C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Tests\ControllerE2ETests.cs(31,0): at UrlShortener.Tests.ControllerE2ETests.ShortenResolveStats_E2E()
+[Informational] [xUnit.net 00:00:00.97]         --- End of stack trace from previous location ---
+[Error] [xUnit.net 00:00:01.03]     UrlShortener.Tests.AgentOrchestratorTests.RunAsync_BrownfieldRequirement_IncludesImpactAnalysisStage [FAIL]
+[Informational] [xUnit.net 00:00:01.03]       Assert.Equal() Failure
+[Informational] [xUnit.net 00:00:01.03]                 ↓ (pos 0)
+[Informational] [xUnit.net 00:00:01.04]       Expected: Brownfield
+[Informational] [xUnit.net 00:00:01.04]       Actual:   Ambiguous
+[Informational] [xUnit.net 00:00:01.04]                 ↑ (pos 0)
+[Informational] [xUnit.net 00:00:01.04]       Stack Trace:
+[Informational] [xUnit.net 00:00:01.04]         C:\SAL\url-shortener-agentic\url-shortener-agentic\src\UrlShortener.Tests\AgentOrchestratorTests.cs(61,0): at UrlShortener.Tests.AgentOrchestratorTests.RunAsync_BrownfieldRequirement_IncludesImpactAnalysisStage()
+[Informational] [xUnit.net 00:00:01.04]         --- End of stack trace from previous location ---
+[Informational] [xUnit.net 00:00:01.28]   Finished:    UrlShortener.Tests
+[Informational] ========== Test run finished: 30 Tests (26 Passed, 4 Failed, 0 Skipped) run in 1.3 sec ==========

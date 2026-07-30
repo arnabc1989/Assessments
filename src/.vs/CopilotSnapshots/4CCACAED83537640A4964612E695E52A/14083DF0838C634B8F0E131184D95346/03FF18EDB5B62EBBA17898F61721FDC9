@@ -1,0 +1,54 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using UrlShortener.Api.DTOs;
+using UrlShortener.Api.Services;
+
+namespace UrlShortener.Api.Controllers
+{
+    [ApiController]
+    [Route("")]
+    public class ShortUrlsController : ControllerBase
+    {
+        private readonly IUrlService _svc;
+        public ShortUrlsController(IUrlService svc) { _svc = svc; }
+
+        [HttpPost("api/shorten")]
+        public async Task<IActionResult> Shorten([FromBody] ShortenRequest req)
+        {
+            if (req == null || string.IsNullOrWhiteSpace(req.Url))
+                return BadRequest(new { error = "url is required" });
+
+            var runId = HttpContext.TraceIdentifier;
+            try
+            {
+                var ttl = req.TtlMinutes.HasValue ? (TimeSpan?)TimeSpan.FromMinutes(req.TtlMinutes.Value) : null;
+                var entity = await _svc.CreateAsync(req.Url, req.Alias, ttl, runId);
+                var host = $"{Request.Scheme}://{Request.Host}";
+                return Ok(new { alias = entity.Alias, shortUrl = $"{host}/{entity.Alias}", expiresAt = entity.ExpiresAt });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(new { error = ex.Message });
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpGet("{alias}")]
+        public async Task<IActionResult> RedirectTo(string alias)
+        {
+            var s = await _svc.ResolveAsync(alias);
+            if (s == null) return NotFound();
+            return Redirect(s.OriginalUrl);
+        }
+
+        [HttpGet("api/stats/{alias}")]
+        public async Task<IActionResult> Stats(string alias)
+        {
+            var s = await _svc.GetStatsAsync(alias);
+            if (s == null) return NotFound();
+            return Ok(new { s.Clicks, s.CreatedAt, s.ExpiresAt, s.OriginalUrl });
+        }
+    }
+}

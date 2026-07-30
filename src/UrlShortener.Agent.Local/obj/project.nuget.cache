@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "p0c80JndoVU=",
+  "success": true,
+  "projectFilePath": "C:\\SAL\\url-shortener-agentic\\url-shortener-agentic\\src\\UrlShortener.Agent.Local\\UrlShortener.Agent.Local.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\arn00354\\.nuget\\packages\\system.net.http.json\\8.0.1\\system.net.http.json.8.0.1.nupkg.sha512"
+  ],
+  "logs": []
+}

@@ -1,0 +1,159 @@
+﻿using System.Text;
+using System.Text.Json;
+using UrlShortener.Agent.Local;
+
+// Standalone runner that replicates the "Assignment Interpreter Agent" workflow
+// (normally invoked via GitHub Copilot Chat's /interpret-assignment prompt) against
+// a locally-hosted LLM instead of GitHub Copilot.
+//
+// Usage:
+//   dotnet run --project UrlShortener.Agent.Local -- <assignmentFile.md> [--backend Ollama|OpenAiCompatible] [--model <name>] [--base-url <url>]
+//
+// Example:
+//   dotnet run --project UrlShortener.Agent.Local -- agentic-ai-urlshortner.md --backend Ollama --model llama3
+
+if (args.Length == 0 || args[0].StartsWith("--", StringComparison.Ordinal))
+{
+    Console.Error.WriteLine("Usage: dotnet run --project UrlShortener.Agent.Local -- <assignmentFile.md> [--backend Ollama|OpenAiCompatible] [--model <name>] [--base-url <url>]");
+    return 1;
+}
+
+string assignmentFile = args[0];
+string? backendOverride = GetOption(args, "--backend");
+string? modelOverride = GetOption(args, "--model");
+string? baseUrlOverride = GetOption(args, "--base-url");
+
+string solutionRoot = FindSolutionRoot(AppContext.BaseDirectory);
+string settingsPath = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
+
+LocalAgentSettings settings = File.Exists(settingsPath)
+    ? JsonSerializer.Deserialize<LocalAgentSettings>(await File.ReadAllTextAsync(settingsPath))
+        ?? new LocalAgentSettings()
+    : new LocalAgentSettings();
+
+if (!string.IsNullOrWhiteSpace(backendOverride)) settings.Backend = backendOverride!;
+if (!string.IsNullOrWhiteSpace(modelOverride)) settings.Model = modelOverride!;
+if (!string.IsNullOrWhiteSpace(baseUrlOverride)) settings.BaseUrl = baseUrlOverride!;
+
+string instructionsPath = Path.Combine(solutionRoot, ".github", "instructions", "assignment-interpreter-agent.instructions.md");
+string workspaceInstructionsPath = Path.Combine(solutionRoot, ".github", "copilot-instructions.md");
+string promptTemplatePath = Path.Combine(solutionRoot, ".github", "prompts", "interpret-assignment.prompt.md");
+string assignmentPath = Path.Combine(solutionRoot, ".github", "instructions", assignmentFile);
+
+if (!File.Exists(assignmentPath))
+{
+    Console.Error.WriteLine($"Assignment file not found: {assignmentPath}");
+    return 1;
+}
+
+if (!File.Exists(instructionsPath) || !File.Exists(promptTemplatePath))
+{
+    Console.Error.WriteLine("Could not locate the agent instructions or prompt template under .github/. Ensure this runner is executed from within the solution.");
+    return 1;
+}
+
+string instructions = await File.ReadAllTextAsync(instructionsPath);
+string workspaceInstructions = File.Exists(workspaceInstructionsPath)
+    ? await File.ReadAllTextAsync(workspaceInstructionsPath)
+    : string.Empty;
+string promptTemplate = await File.ReadAllTextAsync(promptTemplatePath);
+string assignmentContent = await File.ReadAllTextAsync(assignmentPath);
+
+// Strip the YAML front matter and substitute the ${input:assignmentFile} placeholder,
+// mirroring what GitHub Copilot Chat does when it renders the prompt file.
+string workflow = StripFrontMatter(promptTemplate).Replace("${input:assignmentFile}", assignmentFile);
+
+var systemPrompt = new StringBuilder()
+    .AppendLine("You are the Assignment Interpreter Agent for the URL Shortener project.")
+    .AppendLine("Follow these governance and output rules exactly:")
+    .AppendLine(instructions)
+    .AppendLine()
+    .AppendLine("Workspace context:")
+    .AppendLine(workspaceInstructions)
+    .ToString();
+
+var userPrompt = new StringBuilder()
+    .AppendLine(workflow)
+    .AppendLine()
+    .AppendLine($"--- Content of {assignmentFile} ---")
+    .AppendLine(assignmentContent)
+    .ToString();
+
+Console.WriteLine($"Backend : {settings.Backend}");
+Console.WriteLine($"Model   : {settings.Model}");
+Console.WriteLine($"BaseUrl : {settings.BaseUrl}");
+Console.WriteLine($"Reading : {assignmentPath}");
+
+using var httpClient = new HttpClient
+{
+    BaseAddress = new Uri(settings.BaseUrl),
+    Timeout = TimeSpan.FromSeconds(settings.TimeoutSeconds)
+};
+
+ILocalModelClient client = settings.Backend.Equals("OpenAiCompatible", StringComparison.OrdinalIgnoreCase)
+    ? new OpenAiCompatibleModelClient(httpClient, settings)
+    : new OllamaModelClient(httpClient, settings);
+
+string specification;
+try
+{
+    specification = await client.CompleteAsync(systemPrompt, userPrompt, CancellationToken.None);
+}
+catch (Exception ex)
+{
+    Console.Error.WriteLine($"Failed to reach local model backend at {settings.BaseUrl}: {ex.Message}");
+    return 1;
+}
+
+if (string.IsNullOrWhiteSpace(specification))
+{
+    Console.Error.WriteLine("Local model returned an empty response.");
+    return 1;
+}
+
+string outputBaseName = Path.GetFileNameWithoutExtension(assignmentFile);
+string outputPath = Path.Combine(solutionRoot, "UrlShortener.Api", "docs", $"SPEC-{outputBaseName}.md");
+Directory.CreateDirectory(Path.GetDirectoryName(outputPath)!);
+await File.WriteAllTextAsync(outputPath, specification);
+
+Console.WriteLine($"Specification written to {outputPath}");
+Console.WriteLine("Next step: review the specification, resolve any listed ambiguities, then feed it into the implement-requirements workflow.");
+return 0;
+
+static string? GetOption(string[] args, string name)
+{
+    for (int i = 0; i < args.Length - 1; i++)
+    {
+        if (string.Equals(args[i], name, StringComparison.OrdinalIgnoreCase))
+        {
+            return args[i + 1];
+        }
+    }
+    return null;
+}
+
+static string StripFrontMatter(string content)
+{
+    if (!content.StartsWith("---", StringComparison.Ordinal))
+    {
+        return content;
+    }
+
+    int end = content.IndexOf("---", 3, StringComparison.Ordinal);
+    return end < 0 ? content : content[(end + 3)..].TrimStart();
+}
+
+static string FindSolutionRoot(string startDirectory)
+{
+    var directory = new DirectoryInfo(startDirectory);
+    while (directory is not null)
+    {
+        if (directory.GetFiles("*.slnx").Length > 0 || directory.GetFiles("*.sln").Length > 0)
+        {
+            return directory.FullName;
+        }
+        directory = directory.Parent;
+    }
+
+    throw new InvalidOperationException($"Could not locate solution root above {startDirectory}");
+}

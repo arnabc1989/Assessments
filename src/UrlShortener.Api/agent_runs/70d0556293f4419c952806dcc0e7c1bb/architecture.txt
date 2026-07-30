@@ -1,0 +1,1 @@
+Scenario 'Greenfield' will follow the standard DAG: Requirements -> [ImpactAnalysis if Brownfield] -> Architecture -> [Implement+Test+Document parallel] -> HumanApproval -> Release -> Validate.

@@ -1,0 +1,71 @@
+{
+  "RunId": "70d0556293f4419c952806dcc0e7c1bb",
+  "Requirement": "Add a simple health check endpoint.",
+  "ScenarioType": "Greenfield",
+  "StartedAt": "2026-07-30T10:28:41.0276529Z",
+  "CompletedAt": "2026-07-30T10:28:41.0779479Z",
+  "AwaitingHumanApproval": true,
+  "Failed": false,
+  "RePlanCount": 0,
+  "TaskResults": [
+    {
+      "StageName": "Requirements",
+      "Success": true,
+      "Confidence": 0.98,
+      "Message": "Requirements captured",
+      "Artifacts": [
+        "agent_runs\\70d0556293f4419c952806dcc0e7c1bb\\requirements.txt"
+      ],
+      "AttemptCount": 1
+    },
+    {
+      "StageName": "Architecture",
+      "Success": true,
+      "Confidence": 0.95,
+      "Message": "Architecture decided",
+      "Artifacts": [
+        "agent_runs\\70d0556293f4419c952806dcc0e7c1bb\\architecture.txt"
+      ],
+      "AttemptCount": 1
+    },
+    {
+      "StageName": "Implement",
+      "Success": true,
+      "Confidence": 0.92,
+      "Message": "Implementation scaffolded",
+      "Artifacts": [
+        "agent_runs\\70d0556293f4419c952806dcc0e7c1bb\\implementation.txt"
+      ],
+      "AttemptCount": 1
+    },
+    {
+      "StageName": "Test",
+      "Success": true,
+      "Confidence": 0.97,
+      "Message": "Unit tests passed",
+      "Artifacts": [
+        "agent_runs\\70d0556293f4419c952806dcc0e7c1bb\\tests.txt"
+      ],
+      "AttemptCount": 1
+    },
+    {
+      "StageName": "Document",
+      "Success": true,
+      "Confidence": 0.9,
+      "Message": "Documentation generated",
+      "Artifacts": [
+        "agent_runs\\70d0556293f4419c952806dcc0e7c1bb\\documentation.txt"
+      ],
+      "AttemptCount": 1
+    }
+  ],
+  "Decisions": [
+    {
+      "Stage": "Architecture",
+      "TimestampUtc": "2026-07-30T10:28:41.0677293Z",
+      "Decision": "Scenario \u0027Greenfield\u0027 will follow the standard DAG: Requirements -\u003E [ImpactAnalysis if Brownfield] -\u003E Architecture -\u003E [Implement\u002BTest\u002BDocument parallel] -\u003E HumanApproval -\u003E Release -\u003E Validate.",
+      "Rationale": "Matches DAG summary defined in copilot-instructions.md for the classified scenario type."
+    }
+  ],
+  "OverallConfidence": 0.9440000000000002
+}

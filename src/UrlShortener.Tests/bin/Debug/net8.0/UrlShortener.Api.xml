@@ -1,0 +1,443 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>UrlShortener.Api</name>
+    </assembly>
+    <members>
+        <member name="T:UrlShortener.Api.Agent.AgentOrchestrator">
+            <summary>
+            DAG-driven agentic SDLC orchestrator. Builds a dependency graph of stages for the
+            classified scenario (Greenfield/Brownfield/Ambiguous), executes sequential and
+            parallel stage groups, enforces policy guardrails, records audit/decision lineage,
+            gates release on human approval, retries failed stages with bounded attempts and
+            LIFO rollback, and tracks reliability metrics for the run.
+            </summary>
+        </member>
+        <member name="M:UrlShortener.Api.Agent.AgentOrchestrator.ClassifyScenario(System.String)">
+            <summary>Detects deliberately vague requirement language per §5 Ambiguous scenario.</summary>
+        </member>
+        <member name="T:UrlShortener.Api.Agent.AuditLogger">
+            <summary>
+            Append-only JSONL audit trail. Every stage transition and policy decision is
+            written as a single JSON line to "agent_runs/{runId}/audit.jsonl", giving a
+            tamper-evident, chronological record of the run. Writes are serialized per-run
+            via a lock so that concurrently executing parallel stages do not race on the
+            same file handle.
+            </summary>
+        </member>
+        <member name="M:UrlShortener.Api.Agent.AuditLogger.LogAsync(System.String,System.String,System.Object,System.Threading.CancellationToken)">
+            <summary>Appends a single audit entry for the given run.</summary>
+        </member>
+        <member name="T:UrlShortener.Api.Agent.DependencyGraph">
+            <summary>
+            Builds a dependency graph over a set of <see cref="T:UrlShortener.Api.Agent.StageNode"/> instances,
+            validates it for cycles, and produces an ordered list of "levels" where each
+            level is a group of stages that may execute in parallel (all of a level's
+            dependencies are satisfied by the previous levels).
+            </summary>
+        </member>
+        <member name="M:UrlShortener.Api.Agent.DependencyGraph.Validate">
+            <summary>
+            Validates the graph for missing dependencies and cycles.
+            Throws <see cref="T:System.InvalidOperationException"/> if the graph is invalid.
+            </summary>
+        </member>
+        <member name="M:UrlShortener.Api.Agent.DependencyGraph.GetExecutionLevels">
+            <summary>
+            Produces a topologically-sorted list of execution levels. Stages within the
+            same level have all dependencies satisfied and can run concurrently when
+            <see cref="P:UrlShortener.Api.Agent.StageNode.IsParallel"/> is true for all of them; otherwise they
+            are still grouped together but the orchestrator will run them sequentially.
+            </summary>
+        </member>
+        <member name="T:UrlShortener.Api.Agent.HumanApprovalGate">
+            <summary>
+            File-based human approval checkpoint. A stage gated by approval will not proceed
+            until an "approved.json" marker file exists under the run's artifact directory,
+            which is written when a human calls the approval endpoint/CLI for the run.
+            </summary>
+        </member>
+        <member name="M:UrlShortener.Api.Agent.HumanApprovalGate.IsApproved(System.String)">
+            <summary>Returns whether the given run has been approved by a human.</summary>
+        </member>
+        <member name="M:UrlShortener.Api.Agent.HumanApprovalGate.ApproveAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>Records human approval for the given run.</summary>
+        </member>
+        <member name="T:UrlShortener.Api.Agent.IAgentTask">
+            <summary>
+            A single unit of work executed as part of an orchestration stage. Receives the
+            shared <see cref="T:UrlShortener.Api.Agent.PipelineContext"/> so it can read prior stage outputs/decisions
+            and record its own.
+            </summary>
+        </member>
+        <member name="T:UrlShortener.Api.Agent.DecisionEntry">
+            <summary>
+            A single recorded decision made during an orchestration run (architecture choice,
+            ambiguity resolution, retry, rollback, re-plan, etc.), captured for the audit trail.
+            </summary>
+        </member>
+        <member name="T:UrlShortener.Api.Agent.PipelineContext">
+            <summary>
+            Shared, mutable state passed through every stage of an orchestration run.
+            Tracks the scenario type, decision lineage, re-plan count, and arbitrary
+            stage outputs that downstream stages may depend on.
+            </summary>
+        </member>
+        <member name="M:UrlShortener.Api.Agent.PipelineContext.RecordDecision(System.String,System.String,System.String)">
+            <summary>Records a decision made during the run for audit/lineage purposes.</summary>
+        </member>
+        <member name="T:UrlShortener.Api.Agent.GuardrailResult">
+            <summary>
+            The result of evaluating a policy guardrail rule.
+            </summary>
+        </member>
+        <member name="T:UrlShortener.Api.Agent.PolicyGuardrail">
+            <summary>
+            Implements the policy guardrails required by SPEC §4.4 / Ambiguity A4 (full depth):
+            URL safety (blocks unsafe shortening targets), PII scanning of requirement/artifact
+            text (compliance), and a change-control rule requiring human approval for brownfield
+            changes to production endpoints.
+            </summary>
+        </member>
+        <member name="M:UrlShortener.Api.Agent.PolicyGuardrail.CheckUrlSafety(System.String)">
+            <summary>
+            Security rule: rejects URLs that target localhost or private/reserved IP ranges,
+            preventing the shortener from being used to mask or probe internal infrastructure.
+            </summary>
+        </member>
+        <member name="M:UrlShortener.Api.Agent.PolicyGuardrail.ScanForPii(System.String)">
+            <summary>
+            Compliance rule: scans free-text (requirements, artifacts) for common PII patterns
+            (SSN, email, phone) so they are never persisted into audit artifacts.
+            </summary>
+        </member>
+        <member name="M:UrlShortener.Api.Agent.PolicyGuardrail.CheckChangeControl(System.String,System.Boolean,System.Boolean)">
+            <summary>
+            Change-control rule: brownfield changes that touch existing production endpoints
+            require explicit human approval before release.
+            </summary>
+        </member>
+        <member name="T:UrlShortener.Api.Agent.ReliabilityMetrics">
+            <summary>
+            Tracks reliability metrics across orchestration runs: success rate, retry/rollback
+            frequency, mean time to recovery (MTTR), and end-to-end run latency. Metrics are
+            held in-memory for the lifetime of the process (registered as a singleton).
+            </summary>
+        </member>
+        <member name="M:UrlShortener.Api.Agent.ReliabilityMetrics.RecordRun(System.Boolean,System.Int32,System.Int32,System.TimeSpan,System.Nullable{System.TimeSpan})">
+            <summary>Records the outcome of a completed run.</summary>
+        </member>
+        <member name="P:UrlShortener.Api.Agent.ReliabilityMetrics.SuccessRate">
+            <summary>Fraction of recorded runs that completed successfully (0.0 - 1.0).</summary>
+        </member>
+        <member name="P:UrlShortener.Api.Agent.ReliabilityMetrics.TotalRetries">
+            <summary>Total number of retries observed across all runs.</summary>
+        </member>
+        <member name="P:UrlShortener.Api.Agent.ReliabilityMetrics.TotalRollbacks">
+            <summary>Total number of rollbacks observed across all runs.</summary>
+        </member>
+        <member name="P:UrlShortener.Api.Agent.ReliabilityMetrics.MeanTimeToRecovery">
+            <summary>Mean time to recovery across runs that recorded a recovery time.</summary>
+        </member>
+        <member name="P:UrlShortener.Api.Agent.ReliabilityMetrics.AverageEndToEndLatency">
+            <summary>Average end-to-end latency across all recorded runs.</summary>
+        </member>
+        <member name="T:UrlShortener.Api.Agent.StageNode">
+            <summary>
+            Represents a single stage in the agentic SDLC orchestration DAG.
+            A stage wraps an <see cref="T:UrlShortener.Api.Agent.IAgentTask"/> together with its dependencies,
+            retry policy, rollback delegate, and whether it may run in parallel with
+            other stages that share the same dependency depth.
+            </summary>
+        </member>
+        <member name="P:UrlShortener.Api.Agent.StageNode.Name">
+            <summary>The unique name of the stage (e.g. "Implement", "Test").</summary>
+        </member>
+        <member name="P:UrlShortener.Api.Agent.StageNode.Task">
+            <summary>The task executed when this stage runs.</summary>
+        </member>
+        <member name="P:UrlShortener.Api.Agent.StageNode.DependsOn">
+            <summary>Names of stages that must complete successfully before this stage runs.</summary>
+        </member>
+        <member name="P:UrlShortener.Api.Agent.StageNode.IsParallel">
+            <summary>Whether this stage is allowed to execute concurrently with sibling stages at the same depth.</summary>
+        </member>
+        <member name="P:UrlShortener.Api.Agent.StageNode.MaxRetries">
+            <summary>Maximum number of attempts for this stage before it is considered failed. Default 3 per governance rules.</summary>
+        </member>
+        <member name="P:UrlShortener.Api.Agent.StageNode.Rollback">
+            <summary>Optional rollback delegate invoked (LIFO) if a later stage fails and this stage must be undone.</summary>
+        </member>
+        <member name="P:UrlShortener.Api.Agent.StageNode.RequiresHumanApproval">
+            <summary>Whether this stage requires an explicit human approval gate before it may execute.</summary>
+        </member>
+        <member name="T:UrlShortener.Api.Agent.Tasks.AmbiguityResolutionTask">
+            <summary>
+            Ambiguous-scenario-only stage: detects vague requirement language and records
+            the candidate interpretations plus the chosen resolution as a DecisionEntry.
+            </summary>
+        </member>
+        <member name="T:UrlShortener.Api.Agent.Tasks.ArchitectureTask">
+            <summary>
+            Architecture stage: records the high-level design decision for the run
+            (DAG shape, module boundaries) as a DecisionEntry and artifact.
+            </summary>
+        </member>
+        <member name="T:UrlShortener.Api.Agent.Tasks.DocumentTask">
+            <summary>
+            Documentation stage: generates artifact documentation for the run (runs in
+            parallel with Implement and Test).
+            </summary>
+        </member>
+        <member name="T:UrlShortener.Api.Agent.Tasks.HumanChoiceTask">
+            <summary>
+            Ambiguous-scenario-only stage: gates progression to Architecture on an explicit
+            human choice among the candidate interpretations enumerated by AmbiguityResolution.
+            </summary>
+        </member>
+        <member name="T:UrlShortener.Api.Agent.Tasks.ImpactAnalysisTask">
+            <summary>
+            Brownfield-only stage: analyzes impacted modules of the existing codebase
+            before architecture/implementation proceeds.
+            </summary>
+        </member>
+        <member name="T:UrlShortener.Api.Agent.Tasks.ReleaseReadinessTask">
+            <summary>
+            Release readiness gate: confirms tests passed, documentation was generated,
+            no policy guardrail was violated, and human approval has been granted before
+            the run is allowed to proceed to Validate.
+            </summary>
+        </member>
+        <member name="T:UrlShortener.Api.Controllers.AgentRunRequest">
+            <summary>
+            Request body for triggering an agentic SDLC orchestration run.
+            </summary>
+        </member>
+        <member name="P:UrlShortener.Api.Controllers.AgentRunRequest.Requirement">
+            <summary>The raw requirement text to interpret and execute.</summary>
+        </member>
+        <member name="T:UrlShortener.Api.Controllers.AgentApproveRequest">
+            <summary>
+            Request body for approving a pending orchestration run.
+            </summary>
+        </member>
+        <member name="P:UrlShortener.Api.Controllers.AgentApproveRequest.ApprovedBy">
+            <summary>Identifier of the human approving the run (e.g. name or email).</summary>
+        </member>
+        <member name="T:UrlShortener.Api.Controllers.AgentController">
+            <summary>
+            API controller exposing the agentic SDLC orchestration engine as a live,
+            runnable end-to-end prototype (per SPEC Ambiguity A3 decision): triggering a run,
+            polling its manifest/status, and granting human approval before release.
+            </summary>
+        </member>
+        <member name="M:UrlShortener.Api.Controllers.AgentController.RunAsync(UrlShortener.Api.Controllers.AgentRunRequest,System.Threading.CancellationToken)">
+            <summary>
+            Triggers a new agentic SDLC orchestration run for the given requirement text.
+            </summary>
+            <param name="request">The requirement to interpret and execute.</param>
+            <returns>The run manifest describing scenario classification and stage results.</returns>
+            <response code="200">Run completed, failed, or is awaiting human approval; manifest returned.</response>
+            <response code="400">The requirement text was empty.</response>
+        </member>
+        <member name="M:UrlShortener.Api.Controllers.AgentController.GetRunAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Retrieves the manifest/status for a previously triggered orchestration run.
+            </summary>
+            <param name="runId">The run identifier returned by <see cref="M:UrlShortener.Api.Controllers.AgentController.RunAsync(UrlShortener.Api.Controllers.AgentRunRequest,System.Threading.CancellationToken)"/>.</param>
+            <returns>The persisted run manifest.</returns>
+            <response code="200">Manifest found and returned.</response>
+            <response code="404">No manifest exists for the given run id.</response>
+        </member>
+        <member name="M:UrlShortener.Api.Controllers.AgentController.ApproveAsync(System.String,UrlShortener.Api.Controllers.AgentApproveRequest,System.Threading.CancellationToken)">
+            <summary>
+            Grants human approval for a run that is paused awaiting the release-readiness gate.
+            </summary>
+            <param name="runId">The run identifier to approve.</param>
+            <param name="request">Approval metadata (who is approving).</param>
+            <response code="200">Approval recorded.</response>
+        </member>
+        <member name="T:UrlShortener.Api.Controllers.AnalyticsController">
+            <summary>
+            API controller exposing aggregated click analytics for short URLs
+            (per SPEC Ambiguity A2 decision: clicks by day, top referrers, peak hour).
+            </summary>
+        </member>
+        <member name="M:UrlShortener.Api.Controllers.AnalyticsController.GetAnalytics(System.String)">
+            <summary>
+            Retrieves aggregated analytics for a short URL alias: total clicks, clicks per day,
+            top referrers, and the peak click hour (UTC).
+            </summary>
+            <param name="alias">The short URL alias to retrieve analytics for.</param>
+            <returns>Aggregated analytics for the alias.</returns>
+            <response code="200">Analytics successfully retrieved.</response>
+            <response code="404">The alias does not exist.</response>
+        </member>
+        <member name="T:UrlShortener.Api.Controllers.ShortUrlsController">
+            <summary>
+            API controller for managing short URLs.
+            Provides endpoints for creating, redirecting, and retrieving statistics for shortened URLs.
+            </summary>
+        </member>
+        <member name="M:UrlShortener.Api.Controllers.ShortUrlsController.Index">
+            <summary>
+            Gets the API root information and available endpoints.
+            </summary>
+            <returns>API information and endpoint documentation</returns>
+            <response code="200">Returns API information with available endpoints</response>
+        </member>
+        <member name="M:UrlShortener.Api.Controllers.ShortUrlsController.Shorten(UrlShortener.Api.DTOs.ShortenRequest)">
+            <summary>
+            Creates a new short URL for the provided original URL.
+            </summary>
+            <param name="req">The request containing the original URL and optional alias and TTL</param>
+            <returns>The created short URL details including alias and full short URL</returns>
+            <response code="200">Short URL successfully created</response>
+            <response code="400">Bad request - invalid URL or other validation error</response>
+            <response code="409">Conflict - the requested alias is already taken</response>
+        </member>
+        <member name="M:UrlShortener.Api.Controllers.ShortUrlsController.RedirectTo(System.String,System.Boolean)">
+            <summary>
+            Redirects to the original URL associated with the provided short URL alias.
+            Increments the click counter for the short URL.
+            </summary>
+            <remarks>
+            By default this issues a real HTTP 302 redirect to the original URL, which is the
+            correct behavior for end-user navigation but cannot be followed cross-origin by
+            browser-based tools (Swagger UI "Try it out", fetch/XHR, etc.) since the redirect
+            target's server does not return CORS headers for this API's origin. Pass
+            <c>redirect=false</c> to instead receive the resolved URL as a JSON payload without
+            triggering the redirect, which is safe to call from such clients.
+            </remarks>
+            <param name="alias">The short URL alias (e.g., "abc123")</param>
+            <param name="redirect">
+            When <c>false</c>, returns the resolved URL as JSON instead of issuing a 302 redirect.
+            Defaults to <c>true</c>.
+            </param>
+            <returns>A redirect to the original URL, or its JSON representation when <paramref name="redirect"/> is <c>false</c>.</returns>
+            <response code="200">Resolved URL returned as JSON (only when redirect=false).</response>
+            <response code="302">Redirect to original URL successful.</response>
+            <response code="404">Short URL not found or expired.</response>
+        </member>
+        <member name="M:UrlShortener.Api.Controllers.ShortUrlsController.Stats(System.String)">
+            <summary>
+            Retrieves statistics for a short URL, including click count and expiration details.
+            </summary>
+            <param name="alias">The short URL alias to get statistics for</param>
+            <returns>Statistics including click count, creation date, expiration date, and original URL</returns>
+            <response code="200">Statistics successfully retrieved</response>
+            <response code="404">Short URL not found</response>
+        </member>
+        <member name="T:UrlShortener.Api.DTOs.ShortenRequest">
+            <summary>
+            Request model for creating a shortened URL.
+            </summary>
+        </member>
+        <member name="P:UrlShortener.Api.DTOs.ShortenRequest.Url">
+            <summary>
+            Gets or sets the original URL to be shortened.
+            This is a required field.
+            </summary>
+            <example>https://github.com/username/repository/blob/main/README.md</example>
+        </member>
+        <member name="P:UrlShortener.Api.DTOs.ShortenRequest.Alias">
+            <summary>
+            Gets or sets the optional custom alias for the shortened URL.
+            If not provided, a random alias will be generated.
+            </summary>
+            <example>my-custom-alias</example>
+        </member>
+        <member name="P:UrlShortener.Api.DTOs.ShortenRequest.TtlMinutes">
+            <summary>
+            Gets or sets the optional time-to-live (TTL) in minutes for the shortened URL.
+            After this time, the URL will expire and become inaccessible.
+            If not provided, the URL will not expire.
+            </summary>
+            <example>1440</example>
+        </member>
+        <member name="T:UrlShortener.Api.Migrations.InitialCreate">
+            <inheritdoc />
+        </member>
+        <member name="M:UrlShortener.Api.Migrations.InitialCreate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:UrlShortener.Api.Migrations.InitialCreate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:UrlShortener.Api.Migrations.InitialCreate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:UrlShortener.Api.Migrations.AddUrlSequence">
+            <inheritdoc />
+        </member>
+        <member name="M:UrlShortener.Api.Migrations.AddUrlSequence.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:UrlShortener.Api.Migrations.AddUrlSequence.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:UrlShortener.Api.Migrations.AddUrlSequence.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:UrlShortener.Api.Models.ClickEvent">
+            <summary>
+            Records a single click on a short URL for analytics purposes (clicks/day,
+            referrer breakdown, peak-hour analysis). Added as a companion event log to the
+            existing <see cref="P:UrlShortener.Api.Models.ShortUrl.Clicks"/> counter, which is retained for backward
+            compatibility with existing stats consumers.
+            </summary>
+        </member>
+        <member name="P:UrlShortener.Api.Models.ClickEvent.ShortUrlId">
+            <summary>Foreign key to the <see cref="T:UrlShortener.Api.Models.ShortUrl"/> that was clicked.</summary>
+        </member>
+        <member name="P:UrlShortener.Api.Models.ClickEvent.Alias">
+            <summary>The alias that was clicked, denormalized for simpler analytics queries.</summary>
+        </member>
+        <member name="P:UrlShortener.Api.Models.ClickEvent.Referrer">
+            <summary>The HTTP Referer header value at the time of the click, if present.</summary>
+        </member>
+        <member name="T:UrlShortener.Api.Models.UrlSequence">
+            <summary>
+            Monotonic counter used purely as a unique ID generator for Base62-encoded short URL
+            aliases (the classic Bitly/TinyURL design: a globally unique, strictly increasing
+            sequence number, Base62-encoded into the alias). Backed by SQLite's own autoincrement
+            primary key, which guarantees uniqueness without a collision-retry loop.
+            </summary>
+        </member>
+        <member name="T:UrlShortener.Api.Services.Base62Encoder">
+            <summary>
+            Base62 encode/decode helper implementing the classic TinyURL/Bitly-style short-URL
+            algorithm: a globally unique, monotonically increasing numeric ID is encoded into a
+            compact alphanumeric alias (and can be decoded back to the original ID if ever needed
+            for direct lookups), instead of relying on randomly generated codes with collision
+            retries.
+            </summary>
+        </member>
+        <member name="M:UrlShortener.Api.Services.Base62Encoder.Encode(System.Int64)">
+            <summary>Encodes a non-negative integer ID into a Base62 string.</summary>
+        </member>
+        <member name="M:UrlShortener.Api.Services.Base62Encoder.Decode(System.String)">
+            <summary>Decodes a Base62 string back into its original numeric ID.</summary>
+        </member>
+        <member name="T:UrlShortener.Api.Services.AnalyticsResult">
+            <summary>Aggregated analytics for a short URL alias.</summary>
+        </member>
+        <member name="M:UrlShortener.Api.Services.AnalyticsResult.#ctor(System.String,System.Int32,System.Collections.Generic.IReadOnlyDictionary{System.String,System.Int32},System.Collections.Generic.IReadOnlyDictionary{System.String,System.Int32},System.Nullable{System.Int32})">
+            <summary>Aggregated analytics for a short URL alias.</summary>
+        </member>
+        <member name="M:UrlShortener.Api.Services.UrlService.GetAnalyticsAsync(System.String)">
+            <summary>
+            Aggregates click analytics for an alias: clicks per day, top referrers, and the
+            UTC hour with the highest click volume (per SPEC Ambiguity A2 decision).
+            </summary>
+        </member>
+        <member name="M:UrlShortener.Api.Services.UrlService.GenerateAliasAsync">
+            <summary>
+            Classic Bitly/TinyURL alias generation: allocates a new globally unique,
+            monotonically increasing numeric ID by inserting a row into <see cref="T:UrlShortener.Api.Models.UrlSequence"/>
+            (relying on the database's autoincrement primary key for uniqueness), then
+            Base62-encodes that ID into a compact alphanumeric alias.
+            </summary>
+        </member>
+    </members>
+</doc>
