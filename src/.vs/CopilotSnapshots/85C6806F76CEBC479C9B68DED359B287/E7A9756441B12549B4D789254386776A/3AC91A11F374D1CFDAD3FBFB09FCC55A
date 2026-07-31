@@ -1,8 +1,0 @@
-﻿namespace UrlShortener.Api.Agent
-{
-    public interface IAgentTask
-    {
-        string Name { get; }
-        Task<TaskResult> ExecuteAsync(string runId, CancellationToken ct = default);
-    }
-}

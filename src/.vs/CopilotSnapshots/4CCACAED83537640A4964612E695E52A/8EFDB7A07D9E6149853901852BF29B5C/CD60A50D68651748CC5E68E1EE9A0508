@@ -1,9 +1,0 @@
-﻿namespace UrlShortener.Api.DTOs
-{
-    public class ShortenRequest
-    {
-        public string Url { get; set; } = null!;
-        public string? Alias { get; set; }
-        public int? TtlMinutes { get; set; }
-    }
-}
